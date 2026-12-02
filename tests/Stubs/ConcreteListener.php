@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Stubs;
 
-use STDW\Event\EventListenerAbstracted;
+use STDW\Event\EventListenerAbstract;
 
-class ConcreteListener extends EventListenerAbstracted
+class ConcreteListener extends EventListenerAbstract
 {
     /** @var array<int, array<string, mixed>> */
     public array $calls = [];

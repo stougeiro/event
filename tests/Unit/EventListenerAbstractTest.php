@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Event\EventManager;
 use STDW\Contract\Event\EventListenerInterface;
