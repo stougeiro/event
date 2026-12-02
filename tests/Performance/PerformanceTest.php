@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Event\EventManager;
 use Tests\Stubs\SimpleListener;
@@ -148,4 +148,27 @@ it('deduplicates correctly under heavy load', function () {
     }
 
     expect($listener->calls)->toHaveCount(51);
+});
+
+it('keeps exact dispatch fast with many registered wildcards', function () {
+    $em = new EventManager();
+
+    for ($i = 0; $i < 100; $i++) {
+        $em->listen("module.{$i}.*", new SimpleListener());
+    }
+
+    $listener = new SimpleListener();
+    $em->listen('target.event', $listener);
+
+    $iterations = 10000;
+    $start = hrtime(true);
+    for ($i = 0; $i < $iterations; $i++) {
+        $em->dispatch('target.event', ['i' => $i]);
+    }
+    $elapsed = (hrtime(true) - $start) / 1e6;
+
+    $opsPerSecond = ($iterations / $elapsed) * 1000;
+
+    expect($listener->calls)->toHaveCount($iterations)
+        ->and($opsPerSecond)->toBeGreaterThan(1000);
 });
