@@ -43,8 +43,8 @@
         }
     },
     "require": {
-        "php": ">=8.2",
-        "stougeiro/event-contract": "^1.0"
+        "php": "^8.3",
+        "stougeiro/event-contract": "^0.1"
     },
     "autoload-dev": {
         "psr-4": {
@@ -59,5 +59,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
+    },
+    "scripts": {
+        "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
+        "test": "@php vendor/bin/pest --testsuite='Test Suite'",
+        "test:coverage": "@php -d pcov.enabled=1 vendor/bin/pest --testsuite='Test Suite' --coverage --min=80",
+        "test:perf": "@php -d pcov.enabled=0 -d xdebug.mode=off vendor/bin/pest --testsuite=Performance"
     }
 }
