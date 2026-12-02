@@ -1,9 +1,14 @@
 <?php declare(strict_types=1);
 
-require_once __DIR__ . '/../../src/helpers.php';
-
 use STDW\Event\EventManager;
 use Tests\Stubs\SimpleListener;
+
+it('can be required again without redeclaring helpers', function () {
+    require __DIR__ . '/../../src/helpers.php';
+
+    expect(events())->toBeInstanceOf(EventManager::class)
+        ->and(function_exists('event'))->toBeTrue();
+});
 
 it('events() returns an EventManager instance', function () {
     $em = events();
