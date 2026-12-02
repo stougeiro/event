@@ -1,4 +1,6 @@
-![PHP](https://img.shields.io/badge/PHP-%20^8.2-777BB4)
+[English](README.md) | [Português](README.pt.md)
+
+![PHP](https://img.shields.io/badge/PHP-%20^8.3-777BB4)
 ![PHPStan-Level](https://img.shields.io/badge/PHPStan-Level%209-224488)
 ![Pest-php](https://img.shields.io/badge/Tests-Passed-019733)
 ![License](https://img.shields.io/badge/License-MIT-777)
@@ -16,16 +18,16 @@ Lightweight event dispatcher with wildcard pattern matching and automatic dedupl
   Register listeners on `post.*` to catch all `post.created`, `post.updated`, etc.
 
 - **Automatic deduplication**  
-  Same listener instance on `post.created` and `post.*` executes only once per dispatch.
+  The same listener instance on `post.created` and `post.*` executes only once per dispatch. Distinct instances of the same class are independent.
 
 - **File-based listener loading**  
   Load listener mappings from PHP config files for clean bootstrapping.
 
 - **High performance**  
-  Native merge by class name, no cache layers, no auxiliary structures.
+  Exact events use O(1) lookup; wildcard patterns are compiled once at registration.
 
 - **Framework-agnostic**  
-  Works with any PHP 8.2+ project.
+  Works with any PHP 8.3+ project.
 
 - **Global helpers**  
   `event()` and `events()` for quick dispatch without instantiation.
@@ -75,6 +77,12 @@ segment.separated.by.dots
 | `post.created.` | Cannot end with separator |
 | `post..created` | Double separator |
 | `post.*.detail` | Wildcard not at end |
+
+### Dispatch behavior
+
+`dispatch()` does not validate the event name. Unknown or malformed names are
+silently ignored when no listener matches. Wildcards are listen-only: calling
+`dispatch('post.*', [])` throws `EventException`.
 
 ---
 
@@ -128,7 +136,7 @@ event('user.deleted', ['action' => 'deleted']);
 // Both trigger the same listener
 ```
 
-### Deduplication: same listener, multiple events
+### Deduplication: same instance, multiple events
 
 ```php
 $logger = new LoggingListener();
@@ -159,6 +167,9 @@ event('order.created', ['id' => 42]);
 // OrderListener: ✅ (via order.*)
 ```
 
+Each listener class is instantiated once per `load()` call, so a class reused by
+an exact and a wildcard entry still executes only once per dispatch.
+
 ### Global wildcard: listen to all events
 
 ```php
@@ -175,7 +186,7 @@ event('user.deleted', ['id' => 2]);
 
 Event systems don't need to be complex. This library provides a dispatcher that combines string-based events, wildcard matching, and automatic deduplication — without cache layers, queues, or heavy abstractions.
 
-By using class names as merge keys, duplicate listeners are eliminated naturally at registration and resolution time. The result is a predictable, high-performance dispatcher that works in any PHP 8.2+ environment.
+By using listener identity as the merge key, the same instance is eliminated naturally at registration and resolution time. Distinct instances of the same class remain independent. The result is a predictable, high-performance dispatcher that works in any PHP 8.3+ environment.
 
 ---
 
