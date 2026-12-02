@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Event\EventException;
 use STDW\Event\EventManager;
@@ -28,7 +28,7 @@ it('registers multiple listeners for the same event', function () {
         ->and($another->calls)->toHaveCount(1);
 });
 
-it('overwrites same class listener for same event', function () {
+it('allows distinct instances of the same class for the same event', function () {
     $em = new EventManager();
     $first = new SimpleListener();
     $second = new SimpleListener();
@@ -37,7 +37,7 @@ it('overwrites same class listener for same event', function () {
     $em->listen('post.created', $second);
 
     $em->dispatch('post.created', ['id' => 1]);
-    expect($first->calls)->toHaveCount(0)
+    expect($first->calls)->toHaveCount(1)
         ->and($second->calls)->toHaveCount(1);
 });
 

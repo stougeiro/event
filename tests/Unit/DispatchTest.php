@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Event\EventException;
 use STDW\Event\EventManager;
@@ -152,4 +152,18 @@ it('dispatches to multiple different wildcards matching same event', function ()
 
     expect($first->calls)->toHaveCount(1)
         ->and($second->calls)->toHaveCount(1);
+});
+
+it('silently ignores invalid event names on dispatch', function () {
+    $em = new EventManager();
+    $listener = new SimpleListener();
+
+    $em->listen('post.created', $listener);
+    $em->dispatch('invalid event name', []);
+
+    expect($listener->calls)->toHaveCount(0);
+});
+
+it('exposes EventException as a RuntimeException', function () {
+    expect(is_subclass_of(EventException::class, RuntimeException::class))->toBeTrue();
 });

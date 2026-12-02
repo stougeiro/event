@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-    namespace STDW\Event;
+namespace STDW\Event;
 
-    use Exception;
+use RuntimeException;
 
 
-    class EventException extends Exception
-    { }
+class EventException extends RuntimeException
+{ }
